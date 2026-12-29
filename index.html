@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeatherKit — Cut, Stitch, Carry It For Years</title>
+<meta name="description" content="A free leather-craft workbench planner: panel cut-lists, hide area and cost, saddle-stitch thread maths, thickness conversion, edge-paint estimates and a project log. No signup, works offline in your browser.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#f7f0e1; --paper:#fdf9ef; --cream:#efe3cb; --tan:#c89b62; --tan-d:#a97c45;
+  --espresso:#2b1a10; --ink:#3a2415; --muted:#7a5c40; --bronze:#b07d3c; --amber:#d99a3d;
+  --terra:#b4502a; --terra-d:#8f3d1f; --line:#e0cda6; --card:#fffdf6; --good:#6b7c3f;
+  --shadow:0 18px 44px rgba(59,36,16,.16); --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--ivory);color:var(--ink);line-height:1.55;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;line-height:1.08;color:var(--espresso)}
+a{color:var(--terra-d)}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.helper{font-size:.86rem;color:var(--muted)}
+.eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:.72rem;font-weight:800;color:var(--terra)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 20px;font-weight:700;
+  background:linear-gradient(135deg,var(--terra),var(--terra-d));color:#fff7ea;box-shadow:0 8px 20px rgba(143,61,31,.3);
+  transition:transform .18s ease,box-shadow .18s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(143,61,31,.36)}
+.btn.ghost{background:transparent;color:var(--espresso);border:1.5px solid var(--tan-d);box-shadow:none}
+.btn.small{padding:7px 14px;font-size:.86rem}
+.btn.danger{background:linear-gradient(135deg,#9c3220,#74220f)}
+.btn.armed{background:linear-gradient(135deg,#74220f,#4d1507);animation:pulse .8s ease infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.04)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:24px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}*{animation-duration:.01ms!important}}
+
+/* ---------- cinematic intro ---------- */
+#intro{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:radial-gradient(1100px 600px at 50% 30%,#4a2c17 0%,#2b1a10 55%,#180d05 100%);color:#f7ead2;text-align:center;cursor:pointer;padding:24px}
+#intro.gone{opacity:0;pointer-events:none;transition:opacity .55s ease}
+.intro-logo{width:96px;height:96px;animation:logoIn 1s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes logoIn{from{opacity:0;transform:scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
+.intro-logo .needle{stroke-dasharray:120;stroke-dashoffset:120;animation:draw 1.4s .2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#intro h1{color:#f9efdb;font-size:clamp(2.6rem,8vw,4.6rem);font-weight:900;letter-spacing:.01em}
+#intro h1 span{display:inline-block;opacity:0;transform:translateY(26px) rotate(3deg);animation:letterIn .6s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes letterIn{to{opacity:1;transform:none}}
+.intro-tag{letter-spacing:.3em;text-transform:uppercase;font-size:.78rem;color:var(--tan);opacity:0;animation:letterIn .7s .9s ease forwards}
+.intro-bar{width:min(320px,70vw);height:5px;border-radius:99px;background:rgba(247,234,210,.18);overflow:hidden}
+.intro-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--terra))}
+.intro-skip{font-size:.8rem;color:rgba(247,234,210,.65);opacity:0;animation:letterIn .7s 1.2s ease forwards}
+
+/* ---------- onboarding coach ---------- */
+#coach{position:fixed;inset:0;z-index:190;display:none;align-items:flex-end;justify-content:center;background:rgba(24,13,5,.55);padding:20px}
+#coach.open{display:flex}
+.coach-card{background:var(--paper);border-radius:22px;max-width:520px;width:100%;padding:28px;box-shadow:var(--shadow);animation:coachUp .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes coachUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.coach-card h3{font-size:1.5rem;margin:8px 0}
+.coach-dots{display:flex;gap:7px;margin:16px 0}
+.coach-dots i{width:26px;height:6px;border-radius:99px;background:var(--line)}
+.coach-dots i.on{background:var(--terra)}
+.coach-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+/* ---------- measuring-tape top nav ---------- */
+.tape{position:sticky;top:0;z-index:100;color:var(--espresso);
+  background:
+    repeating-linear-gradient(90deg,rgba(43,26,16,.55) 0 1.5px,transparent 1.5px 28px) bottom/100% 14px no-repeat,
+    repeating-linear-gradient(90deg,rgba(43,26,16,.35) 0 1px,transparent 1px 5.6px) bottom/100% 8px no-repeat,
+    linear-gradient(180deg,#e8c98d,#d9b26f 70%,#cda45c);
+  border-bottom:2px solid var(--tan-d);box-shadow:0 6px 18px rgba(59,36,16,.22)}
+.tape-inner{max-width:1180px;margin:0 auto;padding:10px 20px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--espresso)}
+.brand svg{width:38px;height:38px}
+.brand b{font-family:Fraunces,serif;font-size:1.45rem;font-weight:900;letter-spacing:.01em}
+.brand small{display:block;font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--terra-d);font-weight:800}
+.tape nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.tape nav a{text-decoration:none;color:var(--espresso);font-weight:700;font-size:.9rem;padding:7px 12px;border-radius:999px;transition:background .15s}
+.tape nav a:hover{background:rgba(253,249,239,.65)}
+.tape-nums{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-between;font-size:.62rem;font-weight:700;color:rgba(43,26,16,.6);transform:translateY(-13px);pointer-events:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:64px 0 40px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(800px 420px at 85% 10%,rgba(217,154,61,.28),transparent 60%),radial-gradient(600px 380px at 5% 90%,rgba(180,80,42,.16),transparent 60%)}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+.hero h1{font-size:clamp(2.7rem,6.4vw,4.5rem);font-weight:900;margin:14px 0}
+.hero h1 em{font-style:italic;color:var(--terra)}
+.hero p.lead{font-size:1.12rem;color:var(--muted);max-width:34rem}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 8px}
+.hero-stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:22px}
+.hero-stats div b{font-family:Fraunces,serif;font-size:1.5rem;display:block;color:var(--espresso)}
+.hero-stats div span{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.hero-photo{position:relative;border-radius:26px;overflow:hidden;box-shadow:var(--shadow);aspect-ratio:4/4.6;background:linear-gradient(150deg,#8a5a2b,#5a3a1c 55%,#3a2412)}
+.hero-photo img{width:100%;height:100%;object-fit:cover;display:block;animation:kenburns 26s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.14) translate(-2.5%,2%)}}
+.hero-photo figcaption{position:absolute;left:14px;bottom:14px;background:rgba(43,26,16,.78);color:#f7ead2;padding:9px 14px;border-radius:12px;font-size:.82rem;backdrop-filter:blur(4px)}
+.stitch-line{height:0;border-top:3px dashed var(--tan);margin:34px 0;opacity:.8}
+
+/* ---------- sections ---------- */
+section{padding:44px 0}
+.sec-head{max-width:44rem;margin-bottom:26px}
+.sec-head h2{font-size:clamp(1.9rem,4vw,2.7rem);font-weight:900;margin:8px 0}
+.sec-head p{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+label.f{display:block;font-weight:700;font-size:.88rem;margin-bottom:14px}
+label.f .helper{font-weight:400;display:block;margin-top:2px}
+label.f input,label.f select{width:100%;margin-top:6px;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+label.f input:focus,label.f select:focus{border-color:var(--amber);outline:none;box-shadow:0 0 0 3px rgba(217,154,61,.25)}
+.out-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:18px}
+.out{background:linear-gradient(160deg,#fff8ea,var(--cream));border:1px solid var(--line);border-radius:16px;padding:16px}
+.out b{font-family:Fraunces,serif;font-size:1.55rem;display:block;color:var(--espresso)}
+.out span{font-size:.76rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:var(--muted)}
+.out.hero-out{background:linear-gradient(150deg,var(--espresso),#4a2c17);border-color:var(--espresso)}
+.out.hero-out b{color:#f9d9a8}.out.hero-out span{color:var(--tan)}
+
+/* planner / cut list */
+.preset-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.preset-btn{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;text-align:left;transition:all .18s;min-width:150px}
+.preset-btn b{display:block;font-family:Fraunces,serif;font-size:1.05rem;color:var(--espresso)}
+.preset-btn span{font-size:.78rem;color:var(--muted)}
+.preset-btn:hover{transform:translateY(-2px);border-color:var(--tan)}
+.preset-btn.on{background:linear-gradient(150deg,#4a2c17,var(--espresso));border-color:var(--espresso)}
+.preset-btn.on b{color:#f9d9a8}.preset-btn.on span{color:var(--tan)}
+.planner-grid{display:grid;grid-template-columns:330px 1fr;gap:24px;align-items:start}
+table.cut{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+table.cut th{background:var(--espresso);color:#f7ead2;text-align:left;padding:12px 14px;font-size:.78rem;text-transform:uppercase;letter-spacing:.1em}
+table.cut td{padding:11px 14px;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+table.cut tr:last-child td{border-bottom:0}
+table.cut tfoot td{background:var(--cream);font-weight:800;color:var(--espresso)}
+.hide-bar{height:16px;border-radius:99px;background:var(--cream);border:1px solid var(--line);overflow:hidden;margin-top:8px}
+.hide-bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--tan) 0 10px,var(--amber) 10px 20px);transition:width .6s ease}
+.warn{color:var(--terra-d);font-weight:700}
+
+/* stitch ruler */
+.ruler{background:linear-gradient(180deg,#e8c98d,#dcba7a);border:1.5px solid var(--tan-d);border-radius:14px;padding:20px 18px 14px;position:relative;overflow:hidden}
+.ruler::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;
+  background:repeating-linear-gradient(90deg,rgba(43,26,16,.5) 0 1.5px,transparent 1.5px 28px),repeating-linear-gradient(90deg,rgba(43,26,16,.3) 0 1px,transparent 1px 5.6px)}
+#stitchRuler{display:flex;justify-content:space-between;align-items:center;margin-top:16px;min-height:26px}
+#stitchRuler .hole{width:13px;height:13px;border-radius:50%;flex:none;background:radial-gradient(circle at 40% 35%,#6b4423,#2b1a10 70%);box-shadow:inset 0 2px 3px rgba(0,0,0,.7),0 1px 0 rgba(255,248,234,.7);animation:holeIn .3s ease both}
+@keyframes holeIn{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+#stitchRuler .thread{flex:1;height:3px;margin:0 2px;background:repeating-linear-gradient(90deg,var(--terra) 0 7px,transparent 7px 12px);border-radius:99px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;color:var(--muted)}
+.seg button.on{background:var(--terra);border-color:var(--terra);color:#fff7ea}
+
+/* thickness */
+input[type=range]{width:100%;accent-color:var(--terra);height:34px}
+.oz-big{font-family:Fraunces,serif;font-size:3.4rem;font-weight:900;color:var(--espresso);line-height:1}
+.band{border-left:5px solid var(--line);padding:10px 14px;border-radius:0 12px 12px 0;margin-bottom:8px;background:#fff8ea;transition:all .2s}
+.band.on{border-left-color:var(--terra);background:var(--cream);box-shadow:0 6px 16px rgba(59,36,16,.12)}
+.band b{color:var(--espresso)}
+
+/* leather guide cards */
+.leather-card{text-align:left;width:100%;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:20px;box-shadow:0 10px 26px rgba(59,36,16,.1);transition:transform .18s}
+.leather-card:hover{transform:translateY(-3px)}
+.leather-card .swatch{height:52px;border-radius:12px;margin-bottom:14px;position:relative;overflow:hidden}
+.leather-card .swatch::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.09) 0 3px,transparent 3px 7px)}
+.leather-card h3{font-size:1.3rem}
+.leather-card .more{font-size:.8rem;font-weight:800;color:var(--terra);text-transform:uppercase;letter-spacing:.1em}
+.lc-body{display:none;margin-top:12px;font-size:.92rem;color:var(--ink)}
+.leather-card.open .lc-body{display:block;animation:letterIn .35s ease}
+.lc-body dt{font-weight:800;color:var(--espresso);margin-top:8px}
+.lc-body dd{color:var(--muted)}
+
+/* log */
+.log-item{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px;box-shadow:0 8px 20px rgba(59,36,16,.08)}
+.log-item h3{font-size:1.15rem}
+.pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;background:var(--cream);color:var(--terra-d);border:1px solid var(--line)}
+.pill.done{background:#e6ecd4;color:#4c5c26}
+.pill.sample{background:#f3e2c2;color:#8a5a1d}
+.log-actions{margin-left:auto;display:flex;gap:8px;flex:none}
+.icon-btn{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 11px;font-weight:700;font-size:.82rem;color:var(--espresso)}
+.icon-btn:hover{border-color:var(--tan)}
+.flatlay{border-radius:22px;overflow:hidden;box-shadow:var(--shadow);aspect-ratio:16/10;background:linear-gradient(140deg,#a97c45,#6b4423)}
+.flatlay img{width:100%;height:100%;object-fit:cover;display:block;animation:kenburns 30s ease-in-out infinite alternate}
+
+/* checklist / quiz / guides */
+.check-item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;margin-bottom:10px;background:#fffdf6;cursor:pointer}
+.check-item input{width:20px;height:20px;accent-color:var(--terra);margin-top:2px;flex:none}
+.check-item.done span{text-decoration:line-through;color:var(--muted)}
+.progress{height:12px;background:var(--cream);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--terra));transition:width .5s ease}
+.quiz-q{margin-bottom:20px}
+.quiz-q p{font-weight:700;color:var(--espresso);margin-bottom:8px}
+.quiz-q label{display:block;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;background:#fff}
+.quiz-q label:hover{border-color:var(--tan)}
+.quiz-q label.right{border-color:var(--good);background:#eef2df}
+.quiz-q label.wrong{border-color:var(--terra);background:#f9e4da}
+details.guide{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:12px}
+details.guide summary{font-family:Fraunces,serif;font-size:1.15rem;font-weight:700;color:var(--espresso);cursor:pointer}
+details.guide p{margin-top:10px;color:var(--muted)}
+#summaryBox{display:none;width:100%;min-height:120px;margin-top:14px;padding:14px;border:1.5px dashed var(--tan);border-radius:14px;background:#fff8ea;font-family:ui-monospace,monospace;font-size:.85rem}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:var(--espresso);color:#f7ead2;padding:13px 22px;border-radius:999px;font-weight:700;z-index:300;transition:transform .4s cubic-bezier(.2,1.2,.4,1);box-shadow:var(--shadow);max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+footer{background:var(--espresso);color:#e8d9bd;padding:44px 0 34px;margin-top:40px}
+footer h3{color:#f9d9a8}
+footer a{color:var(--tan)}
+@media(max-width:900px){
+  .hero-grid,.planner-grid,.grid2{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr 1fr}
+  .hero-photo{aspect-ratio:16/11}
+  .tape-nums{display:none}
+}
+@media(max-width:560px){.grid3{grid-template-columns:1fr}.log-item{flex-wrap:wrap}.tape nav a{padding:6px 9px;font-size:.84rem}}
+</style>
+</head>
+<body>
+
+<!-- cinematic intro -->
+<div id="intro" role="button" aria-label="Skip intro" tabindex="0">
+  <svg class="intro-logo" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+    <circle cx="50" cy="50" r="44" stroke="#d99a3d" stroke-width="2.5" stroke-dasharray="5 6"/>
+    <path class="needle" d="M28 74 C42 52 58 36 76 24" stroke="#f7ead2" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="76" cy="24" rx="6" ry="3.4" transform="rotate(-42 76 24)" stroke="#f7ead2" stroke-width="3"/>
+    <path d="M28 74 C36 82 48 84 58 80" stroke="#b4502a" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 5"/>
+  </svg>
+  <h1 id="introTitle" aria-label="LeatherKit"></h1>
+  <p class="intro-tag">Cut &middot; Stitch &middot; Carry it for years</p>
+  <div class="intro-bar"><i id="introBarFill"></i></div>
+  <p class="intro-skip">Tap anywhere to skip</p>
+</div>
+
+<!-- onboarding coach -->
+<div id="coach" role="dialog" aria-modal="true" aria-labelledby="coachTitle">
+  <div class="coach-card">
+    <p class="eyebrow" id="coachStep">Step 1 of 3</p>
+    <h3 id="coachTitle"></h3>
+    <p id="coachText" class="helper" style="font-size:1rem"></p>
+    <div class="coach-dots" id="coachDots"><i></i><i></i><i></i></div>
+    <div class="coach-row">
+      <button class="btn ghost small" id="coachSkip" type="button">Skip tour</button>
+      <button class="btn small" id="coachNext" type="button">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- measuring-tape nav -->
+<header class="tape">
+  <div class="tape-inner">
+    <a class="brand" href="#top" aria-label="LeatherKit home">
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="44" stroke="#8f3d1f" stroke-width="4" stroke-dasharray="6 7"/><path d="M28 74 C42 52 58 36 76 24" stroke="#2b1a10" stroke-width="6" stroke-linecap="round"/><path d="M28 74 C36 82 48 84 58 80" stroke="#b4502a" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 6"/></svg>
+      <span><b>LeatherKit</b><small>Workbench planner</small></span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#planner">Cut list</a><a href="#stitch">Stitch</a><a href="#thickness">Thickness</a>
+      <a href="#edges">Edges</a><a href="#log">Project log</a><a href="#leathers">Leathers</a><a href="#guides">Guides</a>
+    </nav>
+  </div>
+  <div class="tape-nums" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100 cm</span></div>
+</header>
+
+<main id="top">
+<!-- hero -->
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">For wallet, belt &amp; bag makers</p>
+      <h1>Measure the hide <em>before</em> the knife touches it.</h1>
+      <p class="lead">LeatherKit turns a project idea into a real cut list: every panel sized, waste allowed for, hide area and cost worked out in rupees — plus stitch, thickness and edge-paint maths on the same bench. Free, no signup, everything stays on your device.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#planner">Plan my cut list</a>
+        <a class="btn ghost" href="#stitch">Stitch calculator</a>
+      </div>
+      <p class="helper">Plain words throughout. If a number looks odd, the guide under each tool explains exactly how it was worked out.</p>
+      <div class="hero-stats">
+        <div><b>6</b><span>Project presets</span></div>
+        <div><b>5–9</b><span>Stitches per inch</span></div>
+        <div><b>0</b><span>Signups needed</span></div>
+      </div>
+    </div>
+    <figure class="hero-photo">
+      <img src="leatherkit-hero.webp" alt="A leather worker's bench with tan hide, brass tools and a stitched wallet in warm light"
+           onerror="this.style.display='none'">
+      <figcaption>Good leather, measured twice, cut once.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<div class="wrap"><div class="stitch-line" aria-hidden="true"></div></div>
+
+<!-- planner -->
+<section id="planner">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">1 · Project planner</p>
+      <h2>The cut list is the centrepiece</h2>
+      <p>Pick what you are making. Each preset carries a real panel list with sizes in centimetres. Tell LeatherKit how many you will make, how much waste to allow, and what your hide costs — it works out the area and the leather bill.</p>
+    </div>
+    <div class="preset-row reveal" id="presetRow" role="group" aria-label="Choose a project preset"></div>
+    <div class="planner-grid">
+      <div class="card reveal">
+        <h3 id="presetName" style="font-size:1.4rem"></h3>
+        <p class="helper" id="presetDesc" style="margin:6px 0 18px"></p>
+        <label class="f">How many will you make?
+          <span class="helper">Making a small batch for gifts or a market stall? The cut list scales up.</span>
+          <input type="number" id="qty" min="1" max="999" step="1" value="1">
+        </label>
+        <label class="f">Waste allowance (%)
+          <span class="helper">Extra for awkward hide edges, scars and cutting mistakes. 15% is a fair start.</span>
+          <input type="number" id="waste" min="0" max="200" step="1" value="15">
+        </label>
+        <label class="f">Hide size (square feet)
+          <span class="helper">Hides are sold by the square foot. A half hide is often 16–20 sq ft.</span>
+          <input type="number" id="hideSize" min="0.1" step="0.5" value="18">
+        </label>
+        <label class="f">Leather price (₹ per square foot)
+          <span class="helper">What the shop charges per sq ft, before any discount.</span>
+          <input type="number" id="priceSqft" min="0" step="5" value="220">
+        </label>
+        <p class="helper" id="planNote"></p>
+      </div>
+      <div class="reveal">
+        <div style="overflow-x:auto">
+        <table class="cut" aria-label="Panel cut list">
+          <thead><tr><th>Panel</th><th>Qty</th><th>Size (cm)</th><th>Area each</th><th>Area total</th></tr></thead>
+          <tbody id="cutBody"></tbody>
+          <tfoot><tr><td colspan="4">Net leather in the finished pieces</td><td id="cutTotal"></td></tr></tfoot>
+        </table>
+        </div>
+        <div class="out-grid">
+          <div class="out"><span>Net area</span><b id="netCm2">—</b><span id="netSqft"></span></div>
+          <div class="out"><span>With waste</span><b id="wasteCm2">—</b><span id="wasteSqft"></span></div>
+          <div class="out"><span>Share of one hide</span><b id="hidePct">—</b><span id="hidesNeeded"></span></div>
+          <div class="out hero-out"><span>Leather cost</span><b id="leatherCost">—</b><span>at your ₹/sq ft rate</span></div>
+        </div>
+        <p class="helper" style="margin-top:14px">How much of one hide this project eats:</p>
+        <div class="hide-bar" aria-hidden="true"><i id="hideBarFill"></i></div>
+        <p class="helper" style="margin-top:10px">Maths in plain words: panel area = width × height. Net area adds every panel. Waste area = net × (1 + waste%). Square feet = cm² ÷ 929.0304. Cost = square feet with waste × your price per sq ft.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- stitch -->
+<section id="stitch" style="background:linear-gradient(180deg,transparent,rgba(239,227,203,.7),transparent)">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">2 · Stitch calculator</p>
+      <h2>Saddle stitch, without running short of thread</h2>
+      <p>Running out of thread mid-seam is the classic beginner heartbreak. Measure the seam, pick your stitch spacing, and cut thread with room to spare.</p>
+    </div>
+    <div class="grid2">
+      <div class="card reveal">
+        <label class="f">Seam length (cm)
+          <span class="helper">Measure along the stitch line, not the leather edge.</span>
+          <input type="number" id="seamLen" min="0.1" step="0.5" value="20">
+        </label>
+        <label class="f">Stitches per inch (SPI)
+          <span class="helper">5 is chunky and bold, 7 suits wallets, 9 is fine and dressy.</span>
+        </label>
+        <div class="seg" id="spiSeg" role="group" aria-label="Stitches per inch"></div>
+        <div style="height:14px"></div>
+        <label class="f">Thread factor (× seam length)
+          <span class="helper">Saddle stitch uses about 4× the seam. Thick leather or long stitches? Raise it.</span>
+          <input type="number" id="threadFactor" min="1" max="10" step="0.25" value="4">
+        </label>
+        <label class="f">Tail allowance (cm)
+          <span class="helper">Extra thread for needles and tying off. 15 cm is comfortable.</span>
+          <input type="number" id="tailLen" min="0" step="1" value="15">
+        </label>
+      </div>
+      <div class="reveal">
+        <div class="ruler" aria-label="Visual stitch ruler">
+          <div id="stitchRuler"></div>
+          <p class="helper" id="rulerNote" style="margin-top:12px;color:#5a3a1c;font-weight:600"></p>
+        </div>
+        <div class="out-grid">
+          <div class="out"><span>Hole spacing</span><b id="spacingMm">—</b><span>between holes</span></div>
+          <div class="out"><span>Holes to punch</span><b id="holeCount">—</b><span>including both ends</span></div>
+          <div class="out hero-out"><span>Cut this much thread</span><b id="threadCm">—</b><span id="threadM"></span></div>
+        </div>
+        <p class="helper" style="margin-top:12px">Plain-words maths: spacing = 25.4 mm ÷ SPI. Holes = round(seam cm ÷ 2.54 × SPI) + 1, because a seam needs a hole at each end. Thread = factor × seam + tails.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- thickness -->
+<section id="thickness">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">3 · Thickness converter</p>
+      <h2>Ounces to millimetres, and what each is for</h2>
+      <p>Leather thickness is sold in ounces — one ounce is 1/64 inch, about 0.397 mm. Slide to your leather and see what it suits.</p>
+    </div>
+    <div class="grid2">
+      <div class="card reveal">
+        <p class="helper" style="font-weight:700">Thickness in ounces</p>
+        <p><span class="oz-big" id="ozVal">5</span> <span class="serif" style="font-size:1.3rem">oz</span>
+           &nbsp;=&nbsp; <span class="serif" style="font-size:1.8rem;font-weight:900" id="mmOut">1.99 mm</span></p>
+        <input type="range" id="ozRange" min="1" max="10" step="0.5" value="5" aria-label="Leather thickness in ounces">
+        <div style="display:flex;justify-content:space-between" class="helper"><span>1 oz · whisper thin</span><span>10 oz · armour</span></div>
+        <div class="stitch-line" aria-hidden="true"></div>
+        <label class="f">Already know the millimetres?
+          <span class="helper">Type mm here to get ounces back (mm ÷ 0.397).</span>
+          <input type="number" id="mmInput" min="0" step="0.1" value="2">
+        </label>
+        <p style="font-weight:700">That is <span id="ozOut2" class="serif" style="font-size:1.3rem">5.04 oz</span> leather.</p>
+      </div>
+      <div class="reveal" id="bandList" aria-label="Recommended uses by thickness"></div>
+    </div>
+  </div>
+</section>
+
+<!-- edges -->
+<section id="edges" style="background:linear-gradient(180deg,transparent,rgba(239,227,203,.7),transparent)">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">4 · Edge &amp; finish estimator</p>
+      <h2>Edge paint and conditioner, by the millilitre</h2>
+      <p>Neat edges sell the piece. Estimate paint before you open the bottle, and conditioner before the hide drinks the whole tin.</p>
+    </div>
+    <div class="grid2">
+      <div class="card reveal">
+        <h3 style="font-size:1.3rem;margin-bottom:14px">Edge paint</h3>
+        <label class="f">Total edge length (cm)
+          <span class="helper">Add up every edge you will paint, all the way round each panel.</span>
+          <input type="number" id="edgeLen" min="0" step="5" value="180">
+        </label>
+        <label class="f">Paint rate (ml per 10 cm, per coat)
+          <span class="helper">A thin coat uses roughly 0.3 ml per 10 cm. Your bottle may differ — edit freely.</span>
+          <input type="number" id="paintRate" min="0" step="0.05" value="0.3">
+        </label>
+        <label class="f">Coats
+          <span class="helper">Two to three thin coats beat one thick, gloopy coat.</span>
+          <input type="number" id="coats" min="1" max="10" step="1" value="3">
+        </label>
+        <div class="out hero-out"><span>Edge paint needed</span><b id="paintOut">—</b><span>millilitres, all coats</span></div>
+      </div>
+      <div class="card reveal">
+        <h3 style="font-size:1.3rem;margin-bottom:14px">Conditioner</h3>
+        <label class="f">Leather area to condition (sq ft)
+          <span class="helper">The finished piece, both faces if you condition both.</span>
+          <input type="number" id="condArea" min="0" step="0.25" value="2">
+        </label>
+        <label class="f">Conditioner rate (ml per sq ft)
+          <span class="helper">About 5 ml per sq ft for a light feed. Dry, thirsty leather takes more.</span>
+          <input type="number" id="condRate" min="0" step="0.5" value="5">
+        </label>
+        <div class="out"><span>Conditioner needed</span><b id="condOut">—</b><span>millilitres, one application</span></div>
+        <p class="helper" style="margin-top:14px">Tip: condition a hidden corner first. Some leathers darken a shade and never come back — lovely if you planned it, sad if you did not.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- log -->
+<section id="log">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">5 · Project log</p>
+      <h2>Every piece you have made, remembered</h2>
+      <p>Log hours and material cost as you go. Three sample projects are included so you can see how it works — remove them whenever you like. Everything is saved only in this browser.</p>
+    </div>
+    <figure class="flatlay reveal" style="margin-bottom:24px">
+      <img src="leatherkit-flatlay.webp" alt="Flat lay of finished leather goods — wallet, belt and tote — beside brass hardware"
+           onerror="this.parentElement.style.display='none'">
+    </figure>
+    <div class="grid2" style="align-items:start">
+      <form class="card reveal" id="logForm">
+        <h3 style="font-size:1.3rem" id="logFormTitle">Add a project</h3>
+        <div style="height:12px"></div>
+        <label class="f">Project name
+          <input type="text" id="pName" maxlength="70" placeholder="e.g. Tan bifold for Ravi" required>
+        </label>
+        <label class="f">Status
+          <select id="pStatus">
+            <option value="planned">Planned</option>
+            <option value="cutting">Cutting</option>
+            <option value="stitching">Stitching</option>
+            <option value="finishing">Finishing</option>
+            <option value="done">Done</option>
+          </select>
+        </label>
+        <label class="f">Hours spent
+          <input type="number" id="pHours" min="0" step="0.25" value="0">
+        </label>
+        <label class="f">Material cost (₹)
+          <span class="helper">Leather, thread, hardware — what the piece itself cost you.</span>
+          <input type="number" id="pCost" min="0" step="1" value="0">
+        </label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" type="submit" id="addProject">Add project</button>
+          <button class="btn ghost" type="button" id="cancelEdit" style="display:none">Cancel edit</button>
+        </div>
+      </form>
+      <div class="reveal">
+        <div class="out-grid" style="margin:0 0 18px">
+          <div class="out"><span>Projects</span><b id="totProjects">0</b><span id="totDone"></span></div>
+          <div class="out"><span>Bench hours</span><b id="totHours">0</b><span>all projects</span></div>
+          <div class="out hero-out"><span>Material spend</span><b id="totCost">₹0</b><span>all projects</span></div>
+        </div>
+        <div id="logList"></div>
+        <p class="helper" id="logEmpty" style="display:none">No projects yet. Add your first piece with the form — future you will thank present you.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+          <button class="btn ghost small" type="button" id="removeSamples">Remove sample projects</button>
+          <button class="btn danger small" type="button" id="eraseAll">Erase all saved data</button>
+        </div>
+        <p class="helper" style="margin-top:8px">Erase needs two taps: the first arms it, the second really deletes your log, checklist and settings from this browser.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- leathers -->
+<section id="leathers" style="background:linear-gradient(180deg,transparent,rgba(239,227,203,.7),transparent)">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">6 · Leather guide</p>
+      <h2>Six leathers you will actually meet</h2>
+      <p>Tap a card to open it: what it is best for, typical thickness, and how to look after it.</p>
+    </div>
+    <div class="grid3" id="leatherGrid"></div>
+  </div>
+</section>
+
+<!-- checklist + quiz -->
+<section id="bench">
+  <div class="wrap grid2" style="align-items:start">
+    <div class="reveal">
+      <p class="eyebrow">7 · Workshop checklist</p>
+      <h2 class="serif" style="font-size:2rem;font-weight:900;margin:8px 0 6px">From hide to finished piece</h2>
+      <p class="helper" style="margin-bottom:16px">Tick steps off as you work. Your ticks are saved, so you can close the tab mid-project.</p>
+      <div class="progress" aria-hidden="true"><i id="checkBar"></i></div>
+      <p class="helper" id="checkProgress" style="margin:8px 0 16px;font-weight:700"></p>
+      <div id="checkList"></div>
+      <button class="btn ghost small" type="button" id="resetCheck">Reset checklist</button>
+    </div>
+    <div class="card reveal">
+      <p class="eyebrow">8 · Bench quiz</p>
+      <h2 class="serif" style="font-size:2rem;font-weight:900;margin:8px 0 6px">Six questions, honest score</h2>
+      <p class="helper">Best score so far: <b id="quizBest">not attempted yet</b></p>
+      <div style="height:14px"></div>
+      <div id="quizBox"></div>
+      <p id="quizScore" style="font-weight:800;color:var(--espresso);margin:10px 0"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" type="button" id="quizSubmit">Check my answers</button>
+        <button class="btn ghost" type="button" id="quizReset">Try again</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- guides + summary -->
+<section id="guides" style="background:linear-gradient(180deg,transparent,rgba(239,227,203,.7),transparent)">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">9 · Plain-words guides</p>
+      <h2>Short answers, no jargon left unexplained</h2>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div class="reveal" id="guideList"></div>
+      <div class="card reveal">
+        <h3 style="font-size:1.4rem">Take your plan with you</h3>
+        <p class="helper" style="margin:8px 0 16px">Copy a one-page summary of the current cut list, stitch maths and log totals — handy for the leather shop or your notes app.</p>
+        <button class="btn" type="button" id="copySummary">Copy my summary</button>
+        <textarea id="summaryBox" readonly aria-label="Your LeatherKit summary"></textarea>
+        <div class="stitch-line" aria-hidden="true"></div>
+        <h3 style="font-size:1.2rem">Private by design</h3>
+        <p class="helper">No account, no server, no tracking. Your projects live in this browser's local storage under one key, <b>leatherkit_v1</b>. Erase them any time from the project log.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h3 class="serif" style="font-size:1.6rem">LeatherKit</h3>
+    <p style="max-width:36rem;margin:10px 0">Cut, stitch, carry it for years. A free single-file workbench planner — open it, measure twice, and make something that outlives the trend cycle.</p>
+    <p class="helper" style="color:#c8a97e">Built as one HTML file. Works offline once loaded. Your data never leaves this device.</p>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================= LeatherKit ================= */
+var SQFT_CM2 = 929.0304;      /* 1 sq ft in cm^2 */
+var OZ_MM = 0.397;            /* 1 oz leather thickness in mm */
+var KEY = "leatherkit_v1";
+
+var PRESETS = [
+  { id:"bifold", name:"Bifold wallet", tag:"The classic first project",
+    desc:"A folded wallet with six card pockets and a cash sleeve. Panels assume a finished size near 11 × 9.5 cm folded.",
+    panels:[
+      {name:"Outer shell", qty:1, w:23, h:9.5},
+      {name:"Inner lining", qty:1, w:22, h:9},
+      {name:"Card pocket", qty:6, w:10, h:6.5},
+      {name:"Cash divider", qty:1, w:21, h:8.5}
+    ]},
+  { id:"cardholder", name:"Card holder", tag:"Slim, quick, giftable",
+    desc:"Two outer faces, two card pockets and a centre divider for folded notes. A satisfying one-evening make.",
+    panels:[
+      {name:"Outer face", qty:2, w:10.5, h:7.5},
+      {name:"Card pocket", qty:2, w:9.5, h:6},
+      {name:"Centre divider", qty:1, w:10, h:7}
+    ]},
+  { id:"belt", name:"Belt", tag:"One strap, years of wear",
+    desc:"A 115 cm strap blank (trim to waist) plus a keeper loop. Cut along the spine of the hide for least stretch.",
+    panels:[
+      {name:"Belt strap", qty:1, w:115, h:3.8},
+      {name:"Keeper loop", qty:1, w:8, h:2}
+    ]},
+  { id:"tote", name:"Tote bag", tag:"The weekend project",
+    desc:"Front, back, gussets, base, two handles and an inside pocket. Finished roughly 40 × 38 × 12 cm.",
+    panels:[
+      {name:"Front / back", qty:2, w:40, h:38},
+      {name:"Side gusset", qty:2, w:12, h:38},
+      {name:"Base", qty:1, w:40, h:12},
+      {name:"Handle", qty:2, w:65, h:3},
+      {name:"Inside pocket", qty:1, w:20, h:18}
+    ]},
+  { id:"notebook", name:"Notebook cover", tag:"For A5 notebooks",
+    desc:"One wrap-around outer with two tuck-in flaps and a pen loop. Size the outer to your notebook before cutting.",
+    panels:[
+      {name:"Outer wrap", qty:1, w:32, h:23},
+      {name:"Tuck flap", qty:2, w:10, h:22},
+      {name:"Pen loop", qty:1, w:8, h:3}
+    ]},
+  { id:"keyfob", name:"Key fob", tag:"Scrap-bin hero",
+    desc:"A folded fob body and loop — perfect for offcuts and for testing a new leather before a big cut.",
+    panels:[
+      {name:"Fob body", qty:1, w:12, h:3},
+      {name:"Loop", qty:1, w:8, h:2}
+    ]}
+];
+
+var LEATHERS = [
+  { name:"Veg-tan", swatch:"linear-gradient(135deg,#d9a860,#b57f3a)",
+    best:"Tooling, belts, wallets that patina beautifully with sun and handling.",
+    thick:"Sold in many weights; 3–8 oz covers most bench work.",
+    care:"Condition lightly, keep out of soaking rain, expect colour to deepen — that is the charm." },
+  { name:"Chrome-tan", swatch:"linear-gradient(135deg,#7a4a2a,#4e2c15)",
+    best:"Soft bags, garments and upholstery where drape matters more than stiffness.",
+    thick:"Usually 1–4 oz and supple straight off the hide.",
+    care:"Wipe clean, condition sparingly; it will not tool or mould like veg-tan." },
+  { name:"Full-grain", swatch:"linear-gradient(135deg,#a05c2c,#6f3d18)",
+    best:"Premium wallets, belts and bags meant to age with character, scars and all.",
+    thick:"Commonly 3–9 oz depending on the animal and tannery.",
+    care:"Brush off dust, condition a few times a year, embrace the patina." },
+  { name:"Top-grain", swatch:"linear-gradient(135deg,#c08a52,#8a5a2b)",
+    best:"Everyday bags and accessories with a uniform, tidy surface at a friendlier price.",
+    thick:"Typically 2–5 oz, lightly sanded and finished for consistency.",
+    care:"Gentle cleaner, light conditioner; the finish coat does most of the protecting." },
+  { name:"Suede", swatch:"linear-gradient(135deg,#cbb28a,#a98a5f)",
+    best:"Linings, pouches, shoes and soft goods that want a velvety nap.",
+    thick:"Usually 1–3 oz; the flesh side is buffed to a soft pile.",
+    care:"Suede brush and eraser, water-repellent spray, never soak it." },
+  { name:"Pull-up", swatch:"linear-gradient(135deg,#8a4f24,#5a3010)",
+    best:"Rustic bags, boots and journals — oils shift when bent, leaving lighter creases.",
+    thick:"Often 4–7 oz with a waxy, oily hand-feel.",
+    care:"Buff scratches with a fingertip's warmth; condition rarely, it is already oil-rich." }
+];
+
+var CHECKS = [
+  "Choose the leather and check the whole hide for scars and loose grain",
+  "Print or draw the pattern and test it in card first",
+  "Mark panels on the flesh side, avoiding flaws, with grain direction noted",
+  "Cut panels with a sharp knife against a straight edge, in several light passes",
+  "Skive edges that will fold or overlap, so seams sit flat",
+  "Glue, then punch stitch holes evenly along the stitch line",
+  "Saddle-stitch with two needles, keeping tension even on both sides",
+  "Bevel, dye or paint edges, burnish, then condition and rest the piece"
+];
+
+var QUIZ = [
+  { q:"A hide is priced per square foot. One square foot is about how many cm²?",
+    opts:["625 cm²","929 cm²","1,000 cm²"], a:1,
+    why:"1 sq ft = 929.0304 cm², the number LeatherKit divides by." },
+  { q:"Your seam is 20 cm at 7 stitches per inch. Roughly how many holes?",
+    opts:["36 holes","56 holes","76 holes"], a:1,
+    why:"20 ÷ 2.54 × 7 ≈ 55, plus 1 for both ends = 56 holes." },
+  { q:"For saddle stitch, a safe starting thread length is…",
+    opts:["The same as the seam","Twice the seam","About 4× the seam, plus tails"], a:2,
+    why:"Two needles pass through every hole, so 4× plus 15 cm tails is the bench rule." },
+  { q:"5 oz leather is about how thick?",
+    opts:["1.0 mm","2.0 mm","3.5 mm"], a:1,
+    why:"5 × 0.397 mm ≈ 1.99 mm — classic wallet weight." },
+  { q:"Which leather is the one you can tool and mould with water?",
+    opts:["Chrome-tan","Suede","Veg-tan"], a:2,
+    why:"Vegetable-tanned leather takes tooling, moulding and a deep patina." },
+  { q:"Why add a waste allowance before buying leather?",
+    opts:["Shops require it","Hide edges, scars and mistakes eat usable area","It makes stitching faster"], a:1,
+    why:"A hide is not a rectangle — 15% waste is honest planning, not pessimism." }
+];
+
+var GUIDES = [
+  { t:"How much leather should I actually buy?",
+    b:"Add up every panel, add 15% waste for the hide's awkward edges and any scars, then convert to square feet (divide cm² by 929). If the project uses more than about 80% of one hide, buy the next size up — pattern pieces rarely nest perfectly." },
+  { t:"Why does my thread keep running short?",
+    b:"Saddle stitch sends two needles through every hole, so thread use is roughly four times the seam length, plus tails for your needles. Thick leather and chunky stitches eat more. When in doubt, cut long — spare thread is cheaper than a restarted seam." },
+  { t:"What thickness for a wallet?",
+    b:"Around 3–4 oz (1.2–1.6 mm) for the shell keeps a bifold slim, with 1–2 oz pockets so six cards do not turn it into a brick. Belts want 7–9 oz; bags sit happily at 4–6 oz." },
+  { t:"Veg-tan or chrome-tan for a first project?",
+    b:"Veg-tan, if you want to tool, mould and watch a patina grow. Chrome-tan if you want soft, ready-coloured leather for a bag. Many makers keep both: veg for structure, chrome for drape." },
+  { t:"How do I get edges that look professional?",
+    b:"Bevel the corner, sand through the grits, then either burnish veg-tan with water and friction or apply two to three thin coats of edge paint, letting each dry. Thin coats, patience, and a final wax rub beat one thick coat every time." },
+  { t:"How should finished leather be cared for?",
+    b:"Brush off dust, condition a few times a year (about 5 ml per square foot), and keep pieces out of prolonged soaking and harsh sun. Test conditioner on a hidden corner first — some leathers darken permanently." }
+];
+
+var COACH = [
+  { t:"Start with the cut list", b:"Pick a preset — wallet, belt, tote and friends — and LeatherKit sizes every panel, adds waste, and prices the leather in rupees." },
+  { t:"Stitch without the panic", b:"The stitch ruler shows your holes before you punch them, and the thread maths means you never run short mid-seam." },
+  { t:"Log every piece", b:"Record hours and material cost for each make. Samples are included to show the idea; remove them when your own work takes over." }
+];
+
+function defaultState(){
+  return {
+    seenIntro:false, onboarded:false,
+    planner:{ preset:"bifold", qty:1, waste:15, hide:18, price:220 },
+    stitch:{ seam:20, spi:7, factor:4, tails:15 },
+    thickness:{ oz:5, mm:2 },
+    edge:{ len:180, rate:0.3, coats:3, condArea:2, condRate:5 },
+    log:[
+      { id:"s1", name:"Tan bifold wallet (sample)", status:"stitching", hours:4.5, cost:420, sample:true },
+      { id:"s2", name:"Market tote bag (sample)", status:"cutting", hours:2, cost:1850, sample:true },
+      { id:"s3", name:"Everyday belt (sample)", status:"done", hours:3, cost:650, sample:true }
+    ],
+    checks:[false,false,false,false,false,false,false,false],
+    quizBest:null
+  };
+}
+var S = defaultState();
+try{
+  var raw = localStorage.getItem(KEY);
+  if(raw){
+    var saved = JSON.parse(raw), d = defaultState();
+    S = Object.assign(d, saved);
+    S.planner = Object.assign(d.planner, saved.planner||{});
+    S.stitch = Object.assign(d.stitch, saved.stitch||{});
+    S.thickness = Object.assign(d.thickness, saved.thickness||{});
+    S.edge = Object.assign(d.edge, saved.edge||{});
+    if(!Array.isArray(S.log)) S.log = d.log;
+    if(!Array.isArray(S.checks) || S.checks.length!==8) S.checks = d.checks;
+  }
+}catch(e){ /* storage unavailable: run in-memory */ }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+function $(id){ return document.getElementById(id); }
+function num(v, fb){ var n = parseFloat(v); return isFinite(n) ? n : fb; }
+function fmt(n, dec){
+  return n.toLocaleString("en-IN",{minimumFractionDigits:dec||0, maximumFractionDigits:dec||0});
+}
+function money(n){ return "₹" + fmt(Math.round(n)); }
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+/* ---------- planner ---------- */
+var lastPlan = null;
+function currentPreset(){
+  for(var i=0;i<PRESETS.length;i++) if(PRESETS[i].id===S.planner.preset) return PRESETS[i];
+  return PRESETS[0];
+}
+function renderPresets(){
+  $("presetRow").innerHTML = PRESETS.map(function(p){
+    return '<button type="button" class="preset-btn'+(p.id===S.planner.preset?" on":"")+'" data-preset="'+p.id+'" aria-pressed="'+(p.id===S.planner.preset)+'"><b>'+esc(p.name)+'</b><span>'+esc(p.tag)+'</span></button>';
+  }).join("");
+  Array.prototype.forEach.call($("presetRow").querySelectorAll(".preset-btn"), function(btn){
+    btn.addEventListener("click", function(){
+      S.planner.preset = btn.getAttribute("data-preset"); save(); renderPresets(); renderPlan();
+    });
+  });
+}
+function renderPlan(){
+  var p = currentPreset();
+  var qty = Math.max(1, Math.round(num($("qty").value,1)));
+  var waste = Math.min(200, Math.max(0, num($("waste").value,0)));
+  var hide = Math.max(0, num($("hideSize").value,0));
+  var price = Math.max(0, num($("priceSqft").value,0));
+  S.planner = { preset:p.id, qty:qty, waste:waste, hide:hide, price:price }; save();
+
+  $("presetName").textContent = p.name;
+  $("presetDesc").textContent = p.desc;
+  var net = 0, rows = "";
+  p.panels.forEach(function(panel){
+    var each = panel.w * panel.h;
+    var totalQty = panel.qty * qty;
+    var total = each * totalQty;
+    net += total;
+    rows += "<tr><td>"+esc(panel.name)+"</td><td>"+totalQty+"</td><td>"+panel.w+" × "+panel.h+"</td><td>"+fmt(each,1)+" cm²</td><td>"+fmt(total,1)+" cm²</td></tr>";
+  });
+  $("cutBody").innerHTML = rows;
+  $("cutTotal").textContent = fmt(net,1) + " cm²";
+  var withWaste = net * (1 + waste/100);
+  var netSqft = net / SQFT_CM2, wasteSqft = withWaste / SQFT_CM2;
+  var pct = hide > 0 ? (wasteSqft / hide * 100) : 0;
+  var hides = hide > 0 ? Math.ceil(wasteSqft / hide) : 0;
+  var cost = wasteSqft * price;
+  $("netCm2").textContent = fmt(net,1) + " cm²";
+  $("netSqft").textContent = fmt(netSqft,2) + " sq ft";
+  $("wasteCm2").textContent = fmt(withWaste,1) + " cm²";
+  $("wasteSqft").textContent = fmt(wasteSqft,2) + " sq ft incl. " + waste + "% waste";
+  $("hidePct").textContent = hide > 0 ? fmt(pct,1) + "%" : "—";
+  $("hidesNeeded").textContent = hide > 0 ? (hides <= 1 ? "fits in one hide" : "needs " + hides + " hides") : "enter a hide size";
+  $("leatherCost").textContent = money(cost);
+  $("hideBarFill").style.width = Math.min(100, pct) + "%";
+  $("planNote").innerHTML = (hide > 0 && pct > 100)
+    ? '<span class="warn">This needs more than one hide at that size — plan for ' + hides + ' hides, or shrink the batch.</span>'
+    : "One " + fmt(hide,1) + " sq ft hide leaves about " + fmt(Math.max(0,100-pct),1) + "% for offcuts and the next small project.";
+  lastPlan = { preset:p.name, qty:qty, waste:waste, net:net, withWaste:withWaste,
+               netSqft:netSqft, wasteSqft:wasteSqft, pct:pct, cost:cost, hide:hide, price:price };
+}
+
+/* ---------- stitch ---------- */
+var lastStitch = null;
+function renderSpi(){
+  var html = "";
+  for(var spi=5; spi<=9; spi++){
+    html += '<button type="button" data-spi="'+spi+'" class="'+(spi===S.stitch.spi?"on":"")+'" aria-pressed="'+(spi===S.stitch.spi)+'">'+spi+' SPI</button>';
+  }
+  $("spiSeg").innerHTML = html;
+  Array.prototype.forEach.call($("spiSeg").querySelectorAll("button"), function(btn){
+    btn.addEventListener("click", function(){
+      S.stitch.spi = parseInt(btn.getAttribute("data-spi"),10); save(); renderSpi(); renderStitch();
+    });
+  });
+}
+function renderStitch(){
+  var seam = Math.max(0, num($("seamLen").value,0));
+  var factor = Math.max(0, num($("threadFactor").value,0));
+  var tails = Math.max(0, num($("tailLen").value,0));
+  var spi = S.stitch.spi;
+  S.stitch = { seam:seam, spi:spi, factor:factor, tails:tails }; save();
+  var spacing = 25.4 / spi;
+  var holes = seam > 0 ? Math.round(seam / 2.54 * spi) + 1 : 0;
+  var thread = factor * seam + tails;
+  $("spacingMm").textContent = fmt(spacing,2) + " mm";
+  $("holeCount").textContent = holes;
+  $("threadCm").textContent = fmt(thread,0) + " cm";
+  $("threadM").textContent = fmt(thread/100,2) + " metres of thread";
+  var shown = Math.min(holes, 60), ruler = "";
+  for(var i=0;i<shown;i++){
+    if(i>0) ruler += '<span class="thread"></span>';
+    ruler += '<span class="hole" style="animation-delay:'+(i*18)+'ms"></span>';
+  }
+  $("stitchRuler").innerHTML = ruler || '<span class="helper">Enter a seam length to see your holes.</span>';
+  $("rulerNote").textContent = holes > 60
+    ? "Showing the first 60 of " + holes + " holes — spacing stays " + fmt(spacing,2) + " mm all the way."
+    : holes + " holes at " + fmt(spacing,2) + " mm apart, end holes included.";
+  lastStitch = { seam:seam, spi:spi, spacing:spacing, holes:holes, thread:thread };
+}
+
+/* ---------- thickness ---------- */
+var BANDS = [
+  { lo:1, hi:2, label:"1–2 oz · 0.4–0.8 mm", use:"Linings, card pockets, inlays and other whisper-thin layers." },
+  { lo:3, hi:4, label:"3–4 oz · 1.2–1.6 mm", use:"Wallet shells, card holders, notebook covers, light pouches." },
+  { lo:5, hi:6, label:"5–6 oz · 2.0–2.4 mm", use:"Bags, totes, journal covers and sturdy straps." },
+  { lo:7, hi:8, label:"7–8 oz · 2.8–3.2 mm", use:"Belts, heavy straps, tool rolls and structured cases." },
+  { lo:9, hi:10, label:"9–10 oz · 3.6–4.0 mm", use:"Heavy belts, holsters, armour-like goods and saddle work." }
+];
+function bandFor(oz){
+  for(var i=0;i<BANDS.length;i++) if(oz >= BANDS[i].lo - 0.25 && oz <= BANDS[i].hi + 0.25) return i;
+  return oz < 1 ? 0 : BANDS.length - 1;
+}
+function renderThickness(){
+  var oz = num($("ozRange").value, 5);
+  var mmIn = Math.max(0, num($("mmInput").value, 0));
+  S.thickness = { oz:oz, mm:mmIn }; save();
+  $("ozVal").textContent = fmt(oz, oz % 1 ? 1 : 0);
+  $("mmOut").textContent = fmt(oz * OZ_MM, 2) + " mm";
+  $("ozOut2").textContent = fmt(mmIn / OZ_MM, 2) + " oz";
+  var active = bandFor(oz);
+  $("bandList").innerHTML = BANDS.map(function(b,i){
+    return '<div class="band'+(i===active?" on":"")+'"><b>'+esc(b.label)+'</b><br><span class="helper">'+esc(b.use)+'</span></div>';
+  }).join("");
+}
+
+/* ---------- edges ---------- */
+function renderEdges(){
+  var len = Math.max(0, num($("edgeLen").value,0));
+  var rate = Math.max(0, num($("paintRate").value,0));
+  var coats = Math.max(1, Math.round(num($("coats").value,1)));
+  var condArea = Math.max(0, num($("condArea").value,0));
+  var condRate = Math.max(0, num($("condRate").value,0));
+  S.edge = { len:len, rate:rate, coats:coats, condArea:condArea, condRate:condRate }; save();
+  $("paintOut").textContent = fmt(len / 10 * rate * coats, 1) + " ml";
+  $("condOut").textContent = fmt(condArea * condRate, 1) + " ml";
+}
+
+/* ---------- project log ---------- */
+var editingId = null, eraseArmed = false, eraseTimer = null;
+var STATUS_LABEL = { planned:"Planned", cutting:"Cutting", stitching:"Stitching", finishing:"Finishing", done:"Done" };
+function renderLog(){
+  var list = $("logList");
+  list.innerHTML = S.log.map(function(item){
+    return '<div class="log-item"><div><h3>'+esc(item.name)+'</h3>'
+      + '<span class="pill'+(item.status==="done"?" done":"")+'">'+esc(STATUS_LABEL[item.status]||item.status)+'</span> '
+      + (item.sample ? '<span class="pill sample">Sample</span> ' : '')
+      + '<span class="helper">'+fmt(num(item.hours,0),2).replace(/\.?0+$/,"")+' hrs · '+money(num(item.cost,0))+' materials</span></div>'
+      + '<div class="log-actions"><button type="button" class="icon-btn" data-edit="'+item.id+'">Edit</button>'
+      + '<button type="button" class="icon-btn" data-del="'+item.id+'">Delete</button></div></div>';
+  }).join("");
+  $("logEmpty").style.display = S.log.length ? "none" : "block";
+  var hours = 0, cost = 0, done = 0;
+  S.log.forEach(function(item){ hours += num(item.hours,0); cost += num(item.cost,0); if(item.status==="done") done++; });
+  $("totProjects").textContent = S.log.length;
+  $("totDone").textContent = done + " finished";
+  $("totHours").textContent = fmt(hours, hours % 1 ? 1 : 0);
+  $("totCost").textContent = money(cost);
+  Array.prototype.forEach.call(list.querySelectorAll("[data-edit]"), function(btn){
+    btn.addEventListener("click", function(){ startEdit(btn.getAttribute("data-edit")); });
+  });
+  Array.prototype.forEach.call(list.querySelectorAll("[data-del]"), function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-del");
+      S.log = S.log.filter(function(x){ return x.id !== id; });
+      if(editingId === id) cancelEditFn();
+      save(); renderLog(); toast("Project deleted from your log.");
+    });
+  });
+}
+function startEdit(id){
+  var item = null;
+  S.log.forEach(function(x){ if(x.id===id) item = x; });
+  if(!item) return;
+  editingId = id;
+  $("pName").value = item.name; $("pStatus").value = item.status;
+  $("pHours").value = item.hours; $("pCost").value = item.cost;
+  $("logFormTitle").textContent = "Edit project";
+  $("addProject").textContent = "Save changes";
+  $("cancelEdit").style.display = "inline-flex";
+  $("pName").focus();
+}
+function cancelEditFn(){
+  editingId = null;
+  $("logForm").reset(); $("pHours").value = 0; $("pCost").value = 0;
+  $("logFormTitle").textContent = "Add a project";
+  $("addProject").textContent = "Add project";
+  $("cancelEdit").style.display = "none";
+}
+
+/* ---------- leathers / checklist / quiz / guides ---------- */
+function renderLeathers(){
+  $("leatherGrid").innerHTML = LEATHERS.map(function(l,i){
+    return '<button type="button" class="leather-card reveal in" data-leather="'+i+'" aria-expanded="false">'
+      + '<div class="swatch" style="background:'+l.swatch+'"></div><h3>'+esc(l.name)+'</h3>'
+      + '<p class="helper">'+esc(l.best)+'</p><p class="more">Tap for thickness &amp; care</p>'
+      + '<dl class="lc-body"><dt>Typical thickness</dt><dd>'+esc(l.thick)+'</dd>'
+      + '<dt>Care</dt><dd>'+esc(l.care)+'</dd></dl></button>';
+  }).join("");
+  Array.prototype.forEach.call($("leatherGrid").querySelectorAll(".leather-card"), function(card){
+    card.addEventListener("click", function(){
+      var open = card.classList.toggle("open");
+      card.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  });
+}
+function renderChecks(){
+  $("checkList").innerHTML = CHECKS.map(function(step,i){
+    return '<label class="check-item'+(S.checks[i]?" done":"")+'"><input type="checkbox" data-check="'+i+'"'+(S.checks[i]?" checked":"")+'><span>'+esc(step)+'</span></label>';
+  }).join("");
+  var done = S.checks.filter(Boolean).length;
+  $("checkBar").style.width = (done / CHECKS.length * 100) + "%";
+  $("checkProgress").textContent = done + " of " + CHECKS.length + " steps done" + (done===CHECKS.length ? " — piece finished, admire it properly." : "");
+  Array.prototype.forEach.call($("checkList").querySelectorAll("[data-check]"), function(box){
+    box.addEventListener("change", function(){
+      S.checks[parseInt(box.getAttribute("data-check"),10)] = box.checked;
+      save(); renderChecks();
+    });
+  });
+}
+function renderQuiz(){
+  $("quizBox").innerHTML = QUIZ.map(function(item,qi){
+    return '<div class="quiz-q"><p>'+(qi+1)+'. '+esc(item.q)+'</p>'
+      + item.opts.map(function(opt,oi){
+          return '<label data-q="'+qi+'" data-o="'+oi+'"><input type="radio" name="q'+qi+'" value="'+oi+'"> '+esc(opt)+'</label>';
+        }).join("")
+      + '<p class="helper" data-why="'+qi+'" style="display:none;margin-top:6px"></p></div>';
+  }).join("");
+  $("quizBest").textContent = (S.quizBest === null || S.quizBest === undefined)
+    ? "not attempted yet" : S.quizBest + " / " + QUIZ.length;
+}
+function gradeQuiz(){
+  var score = 0;
+  QUIZ.forEach(function(item,qi){
+    var picked = document.querySelector('input[name="q'+qi+'"]:checked');
+    var val = picked ? parseInt(picked.value,10) : -1;
+    if(val === item.a) score++;
+    Array.prototype.forEach.call(document.querySelectorAll('label[data-q="'+qi+'"]'), function(label){
+      var oi = parseInt(label.getAttribute("data-o"),10);
+      label.classList.toggle("right", oi === item.a);
+      label.classList.toggle("wrong", oi === val && val !== item.a);
+    });
+    var why = document.querySelector('[data-why="'+qi+'"]');
+    why.textContent = item.why; why.style.display = "block";
+  });
+  $("quizScore").textContent = "You scored " + score + " / " + QUIZ.length + (score===QUIZ.length ? " — bench master status." : ". The explanations above are the real prize.");
+  if(S.quizBest === null || S.quizBest === undefined || score > S.quizBest){
+    S.quizBest = score; save();
+  }
+  renderQuizBestOnly();
+  return score;
+}
+function renderQuizBestOnly(){
+  $("quizBest").textContent = (S.quizBest === null || S.quizBest === undefined)
+    ? "not attempted yet" : S.quizBest + " / " + QUIZ.length;
+}
+function renderGuides(){
+  $("guideList").innerHTML = GUIDES.map(function(g){
+    return '<details class="guide"><summary>'+esc(g.t)+'</summary><p>'+esc(g.b)+'</p></details>';
+  }).join("");
+}
+
+/* ---------- summary ---------- */
+function buildSummary(){
+  var lines = ["LeatherKit plan summary", "======================="];
+  if(lastPlan){
+    lines.push("Project: " + lastPlan.preset + " × " + lastPlan.qty);
+    lines.push("Net leather: " + fmt(lastPlan.net,1) + " cm² (" + fmt(lastPlan.netSqft,2) + " sq ft)");
+    lines.push("With " + lastPlan.waste + "% waste: " + fmt(lastPlan.withWaste,1) + " cm² (" + fmt(lastPlan.wasteSqft,2) + " sq ft)");
+    lines.push("Share of one " + fmt(lastPlan.hide,1) + " sq ft hide: " + fmt(lastPlan.pct,1) + "%");
+    lines.push("Leather cost at ₹" + fmt(lastPlan.price) + "/sq ft: " + money(lastPlan.cost));
+  }
+  if(lastStitch){
+    lines.push("");
+    lines.push("Stitch: " + fmt(lastStitch.seam,1) + " cm seam at " + lastStitch.spi + " SPI");
+    lines.push("Hole spacing " + fmt(lastStitch.spacing,2) + " mm · " + lastStitch.holes + " holes");
+    lines.push("Cut " + fmt(lastStitch.thread,0) + " cm (" + fmt(lastStitch.thread/100,2) + " m) of thread");
+  }
+  var hours = 0, cost = 0;
+  S.log.forEach(function(x){ hours += num(x.hours,0); cost += num(x.cost,0); });
+  lines.push("");
+  lines.push("Project log: " + S.log.length + " projects · " + fmt(hours,1) + " hrs · " + money(cost) + " materials");
+  return lines.join("\n");
+}
+
+/* ---------- intro + coach ---------- */
+var coachStep = 0;
+function showCoachStep(){
+  var step = COACH[coachStep];
+  $("coachStep").textContent = "Step " + (coachStep+1) + " of " + COACH.length;
+  $("coachTitle").textContent = step.t;
+  $("coachText").textContent = step.b;
+  $("coachNext").textContent = coachStep === COACH.length - 1 ? "Start planning" : "Next";
+  Array.prototype.forEach.call($("coachDots").children, function(dot,i){
+    dot.className = i <= coachStep ? "on" : "";
+  });
+}
+function closeCoach(){
+  $("coach").classList.remove("open");
+  S.onboarded = true; save();
+}
+function runIntro(){
+  var title = "LeatherKit";
+  $("introTitle").innerHTML = title.split("").map(function(ch,i){
+    return '<span style="animation-delay:'+(0.15 + i*0.07)+'s">'+ch+'</span>';
+  }).join("");
+  var quick = S.seenIntro;
+  var duration = quick ? 800 : 2400;
+  var fill = $("introBarFill");
+  fill.style.transition = "width " + duration + "ms linear";
+  requestAnimationFrame(function(){ fill.style.width = "100%"; });
+  var done = false;
+  function finish(){
+    if(done) return; done = true;
+    $("intro").classList.add("gone");
+    setTimeout(function(){ $("intro").style.display = "none"; }, 600);
+    S.seenIntro = true; save();
+    if(!S.onboarded){ coachStep = 0; showCoachStep(); $("coach").classList.add("open"); }
+  }
+  $("intro").addEventListener("click", finish);
+  $("intro").addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "||e.key==="Escape") finish(); });
+  setTimeout(finish, duration + 250);
+}
+
+/* ---------- init ---------- */
+function init(){
+  /* restore saved inputs */
+  $("qty").value = S.planner.qty; $("waste").value = S.planner.waste;
+  $("hideSize").value = S.planner.hide; $("priceSqft").value = S.planner.price;
+  $("seamLen").value = S.stitch.seam; $("threadFactor").value = S.stitch.factor; $("tailLen").value = S.stitch.tails;
+  $("ozRange").value = S.thickness.oz; $("mmInput").value = S.thickness.mm;
+  $("edgeLen").value = S.edge.len; $("paintRate").value = S.edge.rate; $("coats").value = S.edge.coats;
+  $("condArea").value = S.edge.condArea; $("condRate").value = S.edge.condRate;
+
+  renderPresets(); renderPlan();
+  renderSpi(); renderStitch();
+  renderThickness(); renderEdges();
+  renderLog(); renderLeathers(); renderChecks(); renderQuiz(); renderGuides();
+  runIntro();
+
+  ["qty","waste","hideSize","priceSqft"].forEach(function(id){
+    $(id).addEventListener("input", renderPlan);
+    $(id).addEventListener("change", renderPlan);
+  });
+  ["seamLen","threadFactor","tailLen"].forEach(function(id){
+    $(id).addEventListener("input", renderStitch);
+    $(id).addEventListener("change", renderStitch);
+  });
+  ["ozRange","mmInput"].forEach(function(id){
+    $(id).addEventListener("input", renderThickness);
+    $(id).addEventListener("change", renderThickness);
+  });
+  ["edgeLen","paintRate","coats","condArea","condRate"].forEach(function(id){
+    $(id).addEventListener("input", renderEdges);
+    $(id).addEventListener("change", renderEdges);
+  });
+
+  $("logForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = $("pName").value.trim();
+    if(!name){ toast("Give the project a name first."); return; }
+    var data = { name:name, status:$("pStatus").value,
+                 hours:Math.max(0,num($("pHours").value,0)), cost:Math.max(0,num($("pCost").value,0)) };
+    if(editingId){
+      S.log.forEach(function(x){ if(x.id===editingId){ x.name=data.name; x.status=data.status; x.hours=data.hours; x.cost=data.cost; } });
+      toast("Project updated.");
+    }else{
+      data.id = "p" + Date.now().toString(36); data.sample = false;
+      S.log.unshift(data);
+      toast("Project added to your log.");
+    }
+    save(); cancelEditFn(); renderLog();
+  });
+  $("cancelEdit").addEventListener("click", cancelEditFn);
+  $("removeSamples").addEventListener("click", function(){
+    var before = S.log.length;
+    S.log = S.log.filter(function(x){ return !x.sample; });
+    save(); renderLog();
+    toast(before === S.log.length ? "No sample projects left to remove." : "Sample projects removed.");
+  });
+  $("eraseAll").addEventListener("click", function(){
+    if(!eraseArmed){
+      eraseArmed = true;
+      $("eraseAll").textContent = "Tap again to really erase everything";
+      $("eraseAll").classList.add("armed");
+      clearTimeout(eraseTimer);
+      eraseTimer = setTimeout(function(){
+        eraseArmed = false;
+        $("eraseAll").textContent = "Erase all saved data";
+        $("eraseAll").classList.remove("armed");
+      }, 5000);
+      return;
+    }
+    clearTimeout(eraseTimer); eraseArmed = false;
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    var keepIntro = true;
+    S = defaultState(); S.seenIntro = keepIntro; S.onboarded = true; S.log = [];
+    S.checks = [false,false,false,false,false,false,false,false]; S.quizBest = null;
+    save();
+    $("eraseAll").textContent = "Erase all saved data";
+    $("eraseAll").classList.remove("armed");
+    cancelEditFn(); renderPresets(); renderPlan(); renderSpi(); renderStitch();
+    renderThickness(); renderEdges(); renderLog(); renderChecks(); renderQuiz();
+    $("quizScore").textContent = "";
+    toast("All saved LeatherKit data erased from this browser.");
+  });
+
+  $("resetCheck").addEventListener("click", function(){
+    S.checks = [false,false,false,false,false,false,false,false]; save(); renderChecks();
+    toast("Checklist reset for the next piece.");
+  });
+  $("quizSubmit").addEventListener("click", gradeQuiz);
+  $("quizReset").addEventListener("click", function(){
+    renderQuiz(); $("quizScore").textContent = "";
+  });
+  $("coachNext").addEventListener("click", function(){
+    if(coachStep < COACH.length - 1){ coachStep++; showCoachStep(); }
+    else closeCoach();
+  });
+  $("coachSkip").addEventListener("click", closeCoach);
+
+  $("copySummary").addEventListener("click", function(){
+    var text = buildSummary();
+    var box = $("summaryBox");
+    box.value = text; box.style.display = "block";
+    function fallback(){
+      try{
+        box.select();
+        if(document.execCommand && document.execCommand("copy")){ toast("Summary copied — paste it anywhere."); return; }
+      }catch(e){}
+      toast("Copy blocked by the browser — your summary is shown below to copy manually.");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        toast("Summary copied — paste it anywhere.");
+      }, fallback);
+    }else fallback();
+  });
+
+  /* scroll reveal */
+  if("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { threshold:0.12 });
+    Array.prototype.forEach.call(document.querySelectorAll(".reveal"), function(el){ io.observe(el); });
+  }else{
+    Array.prototype.forEach.call(document.querySelectorAll(".reveal"), function(el){ el.classList.add("in"); });
+  }
+}
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+</script>
+</body>
+</html>
